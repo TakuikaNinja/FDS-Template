@@ -3,22 +3,25 @@
 
 ; The fake license screen sequence is ubiquitous with unlicensed FDS games, 
 ; so why can't us homebrew devs also have some fun here?
-; Just plop this in as the NMI #3 vector at $dffa,
-; ensuring the real NMI handler is also exposed to this code.
-; If you don't have PRG-RAM to spare, this can be loaded into system RAM at $0200-$07ff instead.
-; (I sure hope you're clearing system RAM during reset...)
-; 
+; Just plop this in as the IRQ vector at $dffe, and overwrite it afterwards if needed.
+
+; Explanation:
+; This uses a newly discovered IRQ hijack method which requires a file to be loaded starting from $0200-$07ff,
+; and "overflow" into mirrored zeropage at $0800. The FDS BIOS fails to account for this.
+; The file load destination pointer at ($0A) is modified to point to the mirrored stack page at $0900, 
+; which allows the IRQ flag at $0101 ($0901) to be overwritten with $c0.
+; Doing so causes the next IRQ from the disk load process to execute the IRQ vector stored at $dffe, 
+; which points to this custom program in system RAM. (I sure hope you're clearing system RAM during reset...)
+
 ; The proper license screen bypass is already done by the time the fake one is displayed, 
 ; so feel free to skip the whole thing with a soft-reset.
 
-; If you don't want the message at all (such as during development),
-; Set the following flag to 0:
+; Set the following flag to 0 to skip the message:
 SHOW_MESSAGE = 1
 
 Bypass:
-		sei												; NMI already does this but mask IRQs anyway
-		ldx #$00										; disable NMIs since we don't need them anymore
-		stx $2000
+		sei												; IRQ already does this but mask them anyway
+		ldx #$00
 		stx $4023
 		lda #$83
 		sta $4023										; reset disk registers
@@ -26,11 +29,6 @@ Bypass:
 		sta $4025										; turn off drive motor
 		dex
 		txs												; S = $ff
-		
-		lda #<NonMaskableInterrupt						; put real NMI handler in NMI vector 3
-		sta $dffa
-		lda #>NonMaskableInterrupt
-		sta $dffb
 		
 		lda #$35										; tell the FDS that the BIOS "did its job"
 		sta $0102
@@ -108,4 +106,32 @@ FakeLicenseScreenTilemap:
 	encode_string INC1, COPY, "MANUFACTURER OF THIS SYSTEM."
 	encode_terminator
 .endif
+
+; Might as well provide valid pointers, it's not like we're strapped for space here
+DiskID:
+FileList:
+.res 10, $ff
+
+; This section is required for the IRQ hijack method!
+; Padding
+PAD = $0200
+.res Bypass+PAD-*, 0
+.assert * = $0800, error, "Cannot overwrite mirrored ZP!"
+
+; Values to overwrite in ZP mirror at $0800
+ZPOverwrite:
+.addr DiskID ; (the disk load attempt counter makes this redundant)
+.addr FileList ; (checked for each file header block)
+.byte $fa ; temp S-1, needed in order to return from disk errors
+.byte 1 ; disk load attempt counter, allow it to decrement to 0 in case of an error
+.byte 1 ; # of remaining files, including this one (e.g. 1 if no more files come after this one)
+.byte 4 ; current file block
+.byte BOOT_ID ; boot read file code
+.byte 0 ; dummy read flag
+.byte $ff ; load destination lo byte (address + 1 = $0900)
+
+; Now we can overwrite the stack variables mirrored at $0900
+StackOverwrite:
+.byte $c0 ; NMI flag (use vector at $dffa)
+.byte $c0 ; IRQ flag (use vector at $dffe)
 

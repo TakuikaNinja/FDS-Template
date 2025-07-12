@@ -33,9 +33,10 @@
 	RST_TYPE: .res 1 ; $ac = first boot, $53 = soft-reset
 
 ; OAM buffer
-.segment "RAM"
+.segment "OAM"
 	oam: .res 256
 
+.segment "RAM"
 ; FDS BIOS VRAM buffer
 	VRAM_BUFFER_SIZE: .res 1 ; default = $7d, max = $fd
 	VRAM_BUFFER_END: .res 1 ; holds end index of the buffer
