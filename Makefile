@@ -22,7 +22,7 @@ zip.in: $(GAME).fds
 .PHONY: clean dist zip
 
 clean:
-	$(RM) *.o *.fds *.dbg *.nl *.map.txt *.labels.txt
+	$(RM) *.o *.fds *.dbg *.nl *.map.txt *.labels.txt *.zip
 
 $(GAME).o: $(wildcard *.asm) Jroatch-chr-sheet.chr
 
