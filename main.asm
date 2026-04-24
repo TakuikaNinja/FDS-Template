@@ -32,9 +32,7 @@ Reset:
 		lda #BUFFER_SIZE								; set VRAM buffer size
 		sta VRAM_BUFFER_SIZE
 
-		lda #%10000000									; enable NMIs & change background pattern map access
-		sta PPU_CTRL_MIRROR
-		sta PPU_CTRL
+		jsr EnableNMI
 		
 Main:
 		jsr ProcessBGMode
@@ -134,9 +132,12 @@ InitNametable:
 		jmp VRAMFill
 
 EnableNMI:
+		bit PPU_STATUS									; in case this was called with the vblank flag set
+:
+		bit PPU_STATUS									; wait for vblank
+		bpl :-
 		lda PPU_CTRL_MIRROR								; enable NMI
 		ora #%10000000
-		bit PPU_STATUS									; in case this was called with the vblank flag set
 		sta PPU_CTRL_MIRROR								; write to mirror first for thread safety
 		sta PPU_CTRL
 		rts
