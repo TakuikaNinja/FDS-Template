@@ -5,6 +5,9 @@
 ; - Tab Size: 4, using tab
 ; - Comments: Column 57
 
+; enable backslash escape sequences
+.feature string_escapes +
+
 ; Reset handler
 ; Much of the init tasks are already done by the BIOS reset handler, including the PPU warmup loops.
 Reset:
@@ -12,10 +15,7 @@ Reset:
 		tax
 @clrmem:
 		sta $00,x
-		cpx #4											; preserve BIOS stack variables at $0100~$0103
-		bcc :+
 		sta $0100,x
-:
 		sta $0200,x
 		sta $0300,x
 		sta $0400,x
@@ -24,6 +24,8 @@ Reset:
 		sta $0700,x
 		inx
 		bne @clrmem
+		
+		jsr InitZPStack
 		jsr MoveSpritesOffscreen
 		jsr InitNametables
 		
@@ -83,6 +85,20 @@ NotReady:
 ; IRQ handler (unused for now)
 InterruptRequest:
 		rti
+
+; Init BIOS ZP & stack variables to the expected values after clearing them
+.proc ZPStackData
+	.byte $ff, $2e, 0, 0, 0, $06, $10, $c0, $80, $35, $53
+.endproc
+
+InitZPStack:
+		ldx #.sizeof(ZPStackData)
+@loop:
+		lda ZPStackData,x
+		sta a:FDS_EXT_MIRROR,x
+		dex
+		bpl @loop
+		rts
 
 EnableRendering:
 		lda #%00011110									; enable rendering and queue it for next NMI
@@ -170,8 +186,7 @@ Palettes:
 PaletteDataSize = .sizeof(PaletteData)
 
 TextData:
-	vram_addr $2000, 10, 4
-	encode_string INC1, COPY, "FDS-Template"
+	encode_static_string $2000, 10, 4, INC1, COPY, "FDS-Template"
 	
 	encode_terminator
 

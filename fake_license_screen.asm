@@ -92,18 +92,12 @@ FakeLicenseScreenPalettes:
 
 ; Bottom-left nametable tiles
 FakeLicenseScreenTilemap:
-	vram_addr $2800, 12, 0
-	encode_string INC1, COPY, "HOMEBREW"
-	vram_addr $2800, 7, 1
-	encode_string INC1, COPY, "DISK CARD SOFTWARE"
-	vram_addr $2800, 2, 3
-	encode_string INC1, COPY, "THIS PRODUCT IS THE ORIGINAL"
-	vram_addr $2800, 2, 4
-	encode_string INC1, COPY, "WORK OF HOMEBREW DEVELOPERS"
-	vram_addr $2800, 2, 5
-	encode_string INC1, COPY, "AND IS NOT LICENSED BY THE"
-	vram_addr $2800, 2, 6
-	encode_string INC1, COPY, "MANUFACTURER OF THIS SYSTEM."
+	encode_static_string $2800, 12, 0, INC1, COPY, "HOMEBREW"
+	encode_static_string $2800, 7, 1, INC1, COPY, "DISK CARD SOFTWARE"
+	encode_static_string $2800, 2, 3, INC1, COPY, "THIS PRODUCT IS THE ORIGINAL"
+	encode_static_string $2800, 2, 4, INC1, COPY, "WORK OF HOMEBREW DEVELOPERS"
+	encode_static_string $2800, 2, 5, INC1, COPY, "AND IS NOT LICENSED BY THE"
+	encode_static_string $2800, 2, 6, INC1, COPY, "MANUFACTURER OF THIS SYSTEM."
 	encode_terminator
 .endif
 
