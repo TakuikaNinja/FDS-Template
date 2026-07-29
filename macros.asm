@@ -2,9 +2,7 @@
 
 ; place bytes + define a string label with length variable
 .macro define_string label, str
-	.proc label
-		.byte str
-	.endproc
+	.ident(.string(label)): .byte str
 	.ident(.concat(.string(label), "Length")) = .sizeof(label)
 .endmacro
 
