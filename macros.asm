@@ -1,5 +1,25 @@
 ; macros
 
+.define BCD(val) ((((val) / 10) * $10) + ((val) .MOD 10))
+
+; insert disk date fields (assuming Heisei era, which it no longer is)
+.macro disk_date_heisei year, month, day
+	.assert year >= 1989, error, "Heisei year should be 1989 or later"
+	.assert year - 1988 < 100, error, "cannot encode year as BCD"
+	.byte BCD(year - 1988)
+	.byte BCD(month)
+	.byte BCD(day)
+.endmacro
+
+; same as above, but for Showa era (note: already invalid since 2025)
+.macro disk_date_showa year, month, day
+	.assert year >= 1926, error, "Showa year should be 1926 or later"
+	.assert year - 1925 < 100, error, "cannot encode year as BCD"
+	.byte BCD(year - 1925)
+	.byte BCD(month)
+	.byte BCD(day)
+.endmacro
+
 ; place bytes + define a string label with length variable
 .macro define_string label, str
 	.ident(.string(label)): .byte str
@@ -69,4 +89,8 @@
 .macro encode_terminator
 	.byte $ff
 .endmacro
+
+; convert pallete selections into a single constant attribute byte
+.define ATTRIBUTE(topleft,topright,bottomleft,bottomright) ((bottomright << 6) | (bottomleft << 4) | (topright << 2) | (topleft << 0))
+
 

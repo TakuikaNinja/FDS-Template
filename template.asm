@@ -20,14 +20,10 @@ FILE_COUNT = BOOT_ID + 1
 .byte $00 ; unknown
 .byte BOOT_ID ; boot file ID
 .byte $FF,$FF,$FF,$FF,$FF
-.byte $35 ; year (heisei era)
-.byte $07 ; month
-.byte $03 ; day
+disk_date_heisei 2023, 7, 3
 .byte $49 ; country
 .byte $61, $00, $00, $02, $00, $00, $00, $00, $00 ; unknown
-.byte $35 ; year (heisei era)
-.byte $07 ; month
-.byte $03 ; day
+disk_date_heisei 2023, 7, 3
 .byte $00, $80 ; unknown
 .byte $00, $00 ; disk writer serial number
 .byte $07 ; unknown
