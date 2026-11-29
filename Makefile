@@ -8,7 +8,7 @@ OBJ_FILES=$(GAME).o
 all: $(GAME).fds
 
 $(GAME).fds: $(OBJ_FILES) fds.cfg
-	$(LINKER) -o $(GAME).fds -C fds.cfg $(OBJ_FILES) -m $(GAME).map.txt -Ln $(GAME).labels.txt --dbgfile $(GAME).dbg
+	$(LINKER) -o $(GAME).fds -C fds.cfg $(OBJ_FILES) --dbgfile $(GAME).dbg
 
 dist: zip
 zip: $(ZIP_NAME).zip
