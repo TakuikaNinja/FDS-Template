@@ -21,6 +21,7 @@ SHOW_MESSAGE = 1
 
 Bypass:
 		sei												; IRQ already does this but mask them anyway
+		bit $4030										; ack IRQs (for compatibility with inaccurate emulators)
 		ldx #$00
 		stx $4023
 		lda #$83
